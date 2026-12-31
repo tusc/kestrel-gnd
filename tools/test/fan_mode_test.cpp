@@ -22,6 +22,25 @@ int main() {
     CHECK(access((mode + ".tmp").c_str(), F_OK) != 0);
     CHECK(!fan::apply(true, std::string(dir) + "/none/mode"));
     CHECK(!fan::available((std::string(dir) + "/none").c_str()) && !fan::available(mode.c_str()));
+    // The speed: the fan's PWM among the others, by its device.
+    namespace fs = std::filesystem;
+    const fs::path sys = fs::path(dir) / "sys", chips = sys / "class/pwm";
+    auto put = [](const fs::path& p, const char* v) { std::ofstream(p) << v << "\n"; };
+    CHECK(fan::percent(sys) == -1);
+    for (const char* name : {"fdd70000.pwm", "fe6e0000.pwm"}) {
+        const fs::path chip = chips / (name[1] == 'd' ? "pwmchip0" : "pwmchip1");
+        fs::create_directories(sys / "devices" / name);
+        fs::create_directories(chip / "pwm0");
+        fs::create_directory_symlink(sys / "devices" / name, chip / "device");
+        put(chip / "pwm0/enable", "1"); put(chip / "pwm0/period", "40000"); put(chip / "pwm0/duty_cycle", "4000");
+    }
+    const fs::path pwm = chips / "pwmchip1/pwm0";
+    put(pwm / "duty_cycle", "16000"); CHECK(fan::percent(sys) == 40);
+    put(pwm / "duty_cycle", "22932"); CHECK(fan::percent(sys) == 57);
+    put(pwm / "duty_cycle", "40000"); CHECK(fan::percent(sys) == 100);
+    put(pwm / "enable", "0");         CHECK(fan::percent(sys) == -1);
+    fs::remove_all(pwm);              CHECK(fan::percent(sys) == -1);
+    fs::remove_all(sys);
     unlink(mode.c_str());
     rmdir(dir);
     if (!failed) puts("PASS: the fan's mode");

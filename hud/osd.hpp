@@ -507,6 +507,8 @@ class OSD : public display::VideoListener {
         void calibration_follow_on();
         int cal_sync_was_ = 0;                 // Refresh Sync before it (stopped: back to it)
         std::string cal_summary_;              // what it found, on its row
+        uint64_t fan_read_us_ = 0;             // SYSTEM > Fan on SMART: its speed, and when it was read
+        int fan_percent_ = -1;
         std::atomic<int> cal_tone_{-1};        // a beep for the front panel's thread (take_cal_tone)
         static constexpr int kCalToneCue = 0, kCalToneStop = 1, kCalToneNo = 2, kCalToneDone = 4;   // PanelTone's
         void calibration_begin_step();

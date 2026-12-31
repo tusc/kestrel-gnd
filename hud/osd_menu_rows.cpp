@@ -569,8 +569,16 @@ void OSD::ui_own_controls(kestrel_ui::BackendState& b) {
     }
 
     // SYSTEM: the fan, the build, and the WiFi AP (its name, password and channel the help).
-    if (platform::fan::available())
-        setting("fan", settings_.get(hud::setting::fan_smart) ? 1 : 0, {{0, "FIXED 80%"}, {1, "SMART"}}, false);
+    if (platform::fan::available()) {
+        // SMART with the speed it has the fan at, read once a second.
+        const bool smart = settings_.get(hud::setting::fan_smart);
+        const uint64_t t = kestrel_ui::monotonic_us();
+        if (!smart || !ui_.menu_open) fan_read_us_ = 0;
+        else if (!fan_read_us_ || t - fan_read_us_ >= 1000000) { fan_read_us_ = t; fan_percent_ = platform::fan::percent(); }
+        const bool known = fan_read_us_ && fan_percent_ >= 0;
+        setting("fan", smart ? 1 : 0,
+                {{0, "FIXED 80%"}, {1, known ? "SMART " + std::to_string(fan_percent_) + "%" : "SMART"}}, false);
+    }
     reading("build", KESTREL_GND_BUILD_TIME);
     // The version and the source it was built from, as on the AR9311s.
     reading("version", std::string(KESTREL_GND_VERSION) + " (" + KESTREL_GND_GIT_HASH + ")");
