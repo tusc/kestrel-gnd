@@ -25,5 +25,7 @@ inline constexpr Setting<int> enable_osd{"enable_osd", 1};
 inline constexpr Setting<int> osd_zpos{"osd_zpos", 2};
 inline constexpr Setting<int> osd_refresh{"osd_refresh", 1000};
 inline constexpr Setting<bool> stats{"stats", false};
+// SYSTEM > Fan (platform/fan_mode.hpp): by the temperature, or the stock speed.
+inline constexpr Setting<bool> fan_smart{"fan_smart", false};
 
 }  // namespace hud::setting

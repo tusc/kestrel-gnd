@@ -27,6 +27,7 @@
 #include "hud/settings.hpp"
 #include "kestrel_gnd_config.h"
 #include "kestrel_gnd_features.h"
+#include "platform/fan_mode.hpp"
 #include "platform/platform.hpp"
 #include "radio/ar8030_sky.hpp"
 #include "radio/bb_watchdog.hpp"
@@ -247,6 +248,9 @@ int main(int argc, char **argv)
     if (g_settings.get(httpd::setting::web_stream))
         WebStream::instance().start(g_settings.get(httpd::setting::web_port));
 
+    // SYSTEM > Fan: fpvos-fan keeps the stock speed until it is told.
+    if (platform::fan::available() && !platform::fan::apply(g_settings.get(hud::setting::fan_smart)))
+        printf("fan: its mode could not be set\n");
 
     if (osd) {
         // Show the camera's own modes in the VIDEO tab instead of the

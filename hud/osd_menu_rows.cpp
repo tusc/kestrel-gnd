@@ -14,6 +14,7 @@
 #include "display/screen_profile.hpp"
 #include "display/screen_rescue.hpp"
 #include "base/camera_lead.hpp"
+#include "platform/fan_mode.hpp"
 
 #include <algorithm>
 #include <cstdarg>
@@ -567,7 +568,9 @@ void OSD::ui_own_controls(kestrel_ui::BackendState& b) {
         usb_storage_.control(b);
     }
 
-    // SYSTEM: the build, and the WiFi AP (its name, password and channel the help).
+    // SYSTEM: the fan, the build, and the WiFi AP (its name, password and channel the help).
+    if (platform::fan::available())
+        setting("fan", settings_.get(hud::setting::fan_smart) ? 1 : 0, {{0, "FIXED 80%"}, {1, "SMART"}}, false);
     reading("build", KESTREL_GND_BUILD_TIME);
     // The version and the source it was built from, as on the AR9311s.
     reading("version", std::string(KESTREL_GND_VERSION) + " (" + KESTREL_GND_GIT_HASH + ")");
@@ -769,6 +772,12 @@ bool OSD::ui_own_apply(const std::string& id, int value) {
         const std::string said = format_card_.enter(kestrel_ui::monotonic_us(),
             DvrRecorder::instance().is_recording() ? "STOP RECORDING FIRST" : arm_seen_ == 1 ? "DISARM FIRST" : "");
         printf("menu: DVR > Format: %s\n", said.c_str());
+        return true;
+    }
+    if (id == "fan") {
+        if (!platform::fan::apply(value != 0)) throw std::runtime_error("The fan's mode could not be set.");
+        settings_.set(hud::setting::fan_smart, value != 0);
+        printf("menu: SYSTEM > Fan: %s\n", value ? "SMART" : "FIXED 80%");
         return true;
     }
     if (id == "wifi") { wifi_ap_set(value != 0); return true; }   // for this session only

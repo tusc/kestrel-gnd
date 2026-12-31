@@ -353,6 +353,7 @@ if(KESTREL_TESTS)
     kestrel_test(lead_lock_test)      # display/lead_lock.hpp, lock_target.hpp: header only
     kestrel_test(std_modes_test)      # display/kms/std_modes.h: header only
     kestrel_test(edid_caps_test)      # display/kms/edid_caps.h: header only
+    kestrel_test(fan_mode_test)       # platform/fan_mode.hpp: header only
     kestrel_test(sync_verified_test)  # display/sync_verified.hpp: header only
     kestrel_test(rows_race_test)      # display/rows_race.hpp: header only
     kestrel_test(race_next_test)      # display/race_next.hpp: header only

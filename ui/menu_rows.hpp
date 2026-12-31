@@ -64,7 +64,8 @@ bool set_display_choice(UiPreferences& p, const std::string& id, int choice);
 // has more than one zone (region_timezone_listed), then INFO (a heading) with
 // what can only be read: Build, Version, Decoder. Debug is
 // ours (hud_choice); the rest external: the receiver gives the values, the
-// region's from region_choices (ui/region_controls.hpp).
+// region's from region_choices (ui/region_controls.hpp). Fan comes after Debug,
+// where the firmware can set it (SystemCaps::fan).
 std::vector<MenuRow> system_rows(int zone, const SystemCaps& caps, const UiPreferences& p = {}, const HudCaps& hud = {});
 
 // VIDEO: Video Mode, [Aspect Ratio, Field of View], Max Bitrate, [Strips, Max Exposure, Anti-Flicker], then

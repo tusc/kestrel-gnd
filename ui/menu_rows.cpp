@@ -354,6 +354,10 @@ std::vector<MenuRow> system_rows(int zone, const SystemCaps& caps, const UiPrefe
                 "Each core and memory turn amber from 75% and red from 90%.";
         rows.push_back(choice("debug", "Debug", at("debug"), off_on(), help));
     }
+    if (caps.fan)
+        rows.push_back(external("fan", "Fan",
+            "FIXED 80%: the stock speed, whatever the temperature. SMART: quieter while the receiver is cool, faster "
+            "as its processor warms: 40% up to 50 C, 80% at 65 C, 100% from 75 C."));
     heading("WHERE YOU FLY");
     rows.push_back(external("licence", "Amateur Licence",
         "Whether you hold an amateur radio licence. With it, the amateur band of your country's ITU region "

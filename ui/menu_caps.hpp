@@ -42,6 +42,7 @@ struct DisplayCaps {
 struct SystemCaps {
     bool web_region = false;   // the region can also be set from a phone, on the VRX's web page
     bool analog_diag = false;  // ANALOG RECEIVER > Diagnostic Capture (while the analog receiver is on)
+    bool fan = false;          // Fan: the stock speed, or by the temperature
 };
 
 // What the VIDEO tab lists besides Video Mode, Max Bitrate and the camera's

@@ -10,6 +10,7 @@
 #include "ui/bind_guard.hpp"
 #include "ui/receiver_controls.hpp"
 #include "ui/channel_controls.hpp"
+#include "platform/fan_mode.hpp"
 #include "platform/supply.hpp"
 
 #include <cmath>
@@ -60,6 +61,7 @@ void OSD::ui_update(uint64_t now) {
     m.menu.radio = radio_caps();
     m.menu.analog = analog_caps();
     m.menu.system.analog_diag = analog_on();   // SYSTEM > ANALOG RECEIVER > Diagnostic Capture
+    m.menu.system.fan = platform::fan::available();
     // HUD > Trick Library: the tricks, for its keys (the page draws them from motion/).
     if (!b.trick_library || b.trick_library->size() != motion::trick_moves().size()) {
         auto lib = std::make_shared<std::vector<kestrel_ui::TrickLibraryMove>>();
